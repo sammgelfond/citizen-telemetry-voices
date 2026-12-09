@@ -1,0 +1,280 @@
+/* Citizen Telemetry's default (BRASS) colours, so the two windows feel alike. */
+:root {
+  color-scheme: dark;
+  --background: #111210;
+  --panel: #1a1b18;
+  --panel-raised: #22231f;
+  --panel-deep: #151612;
+  --edge: #3a3b34;
+  --edge-soft: #2b2d27;
+  --accent: #d3b77f;
+  --accent-bright: #f0d7a2;
+  --signal: #73c9a4;
+  --error: #df696c;
+  --text: #e8e4da;
+  --muted: #96958c;
+  --font-ui: "Bahnschrift", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+  font: 16px var(--font-ui);
+  background: var(--background);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 18% -25%, color-mix(in srgb, var(--accent) 6%, transparent) 0, transparent 48%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--text) 1%, transparent) 0, color-mix(in srgb, var(--text) 1%, transparent) 1px, transparent 1px, transparent 4px),
+    var(--background);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--edge-soft);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+h1 {
+  margin: 0;
+  font: 700 1.05rem var(--font-ui);
+  letter-spacing: 0.16em;
+}
+
+h1 span {
+  color: var(--muted);
+}
+
+.brand p,
+.version {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font: 0.62rem var(--font-mono);
+  letter-spacing: 0.14em;
+}
+
+main {
+  display: grid;
+  gap: 14px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 18px 22px 30px;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--edge-soft);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+
+.card[hidden] {
+  display: none;
+}
+
+h2 {
+  margin: 6px 0 0;
+  color: var(--accent);
+  font: 700 0.72rem var(--font-mono);
+  letter-spacing: 0.16em;
+}
+
+h2:first-child {
+  margin-top: 0;
+}
+
+p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.note {
+  color: var(--muted);
+  font: 0.72rem var(--font-mono);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+}
+
+.field {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field > span {
+  color: var(--muted);
+  font: 600 0.64rem var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
+.field b {
+  color: var(--accent-bright);
+}
+
+.grow {
+  flex: 1 1 260px;
+}
+
+textarea,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--panel-deep);
+  color: var(--text);
+  font: 1rem var(--font-ui);
+}
+
+textarea {
+  resize: vertical;
+  font-size: 1.15rem;
+}
+
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.counter {
+  justify-self: end;
+}
+
+input[type="range"] {
+  width: 170px;
+  accent-color: var(--accent-bright);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips button {
+  padding: 4px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: 0.72rem var(--font-mono);
+}
+
+.chips button:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--panel-raised);
+  color: var(--text);
+  cursor: pointer;
+  font: 700 0.74rem var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.button.accent {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--edge));
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel-raised));
+  color: var(--accent-bright);
+}
+
+.speak {
+  min-width: 130px;
+}
+
+.bar {
+  flex: 1 1 200px;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  background: var(--panel-deep);
+}
+
+.bar div {
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+
+.error {
+  color: var(--error);
+  font: 0.78rem var(--font-mono);
+}
+
+.saved {
+  color: var(--signal);
+  font: 0.78rem var(--font-mono);
+}
+
+.saved b {
+  color: var(--text);
+}
+
+.link {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-bright);
+  cursor: pointer;
+  font: 700 0.74rem var(--font-mono);
+  text-decoration: underline;
+}
+
+.how ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.how b {
+  color: var(--accent-bright);
+}

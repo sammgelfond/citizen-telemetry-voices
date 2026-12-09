@@ -1,0 +1,127 @@
+"""Citizen Telemetry Voices: make your own spoken alert lines for Citizen Telemetry.
+
+    .venv/Scripts/python.exe voices_app.py
+
+Type a line, pick a voice, listen, then save it as OGG or WAV. In Citizen Telemetry, ALERTS &
+SOUNDS → an alert → CHOOSE AUDIO FILE plays it. The model is downloaded on first start; after
+that nothing leaves the PC.
+"""
+from __future__ import annotations
+
+import base64
+import os
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+import webview
+
+import engine
+
+VERSION = "0.1.0"
+
+
+def resource_dir() -> Path:
+    """The web page: beside this file, or in PyInstaller's bundle."""
+    return Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+
+
+class Api:
+    """What the page calls (window.pywebview.api); every call runs on its own thread."""
+
+    def __init__(self) -> None:
+        self._window: webview.Window | None = None
+        self._folder = engine.models_dir()
+        self._speaker = engine.Speaker(self._folder)
+        self._last: dict | None = None
+        self._progress = {"done": 0, "total": 0}
+        self._downloading = False
+        self._error = ""
+        self._lock = threading.Lock()
+
+    def state(self) -> dict:
+        missing = engine.missing_files(self._folder)
+        return {
+            "version": VERSION,
+            "ready": not missing,
+            "downloadSize": sum(item.size for item in missing),
+            "downloading": self._downloading,
+            "progress": dict(self._progress),
+            "error": self._error,
+            "maxText": engine.MAX_TEXT,
+            "minSpeed": engine.MIN_SPEED,
+            "maxSpeed": engine.MAX_SPEED,
+        }
+
+    def download(self) -> dict:
+        with self._lock:
+            if self._downloading:
+                return self.state()
+            self._downloading, self._error = True, ""
+        threading.Thread(target=self._download, daemon=True).start()
+        return self.state()
+
+    def _download(self) -> None:
+        try:
+            engine.download(self._folder, lambda done, total: self._progress.update(done=done, total=total))
+        except Exception as error:  # shown on the page; the next try starts over
+            self._error = str(error)
+        finally:
+            self._downloading = False
+
+    def voices(self) -> list[dict]:
+        if engine.missing_files(self._folder):
+            return []
+        return [{"id": voice, "label": engine.voice_label(voice), "inApp": voice in engine.IN_APP} for voice in self._speaker.voices()]
+
+    def speak(self, text: str, voice: str, speed: float) -> dict:
+        if engine.missing_files(self._folder):
+            return {"error": "Download the voices first."}
+        try:
+            samples, rate = self._speaker.speak(text, voice, speed)
+        except ValueError as error:
+            return {"error": str(error)}
+        self._last = {"samples": samples, "rate": rate, "name": engine.file_name(engine.clean_text(text), voice)}
+        wav = engine.encode(samples, rate, "wav")
+        return {"audio": base64.b64encode(wav).decode("ascii"), "seconds": round(len(samples) / rate, 2), "name": self._last["name"]}
+
+    def save(self, kind: str) -> dict:
+        if not self._last or kind not in ("ogg", "wav") or self._window is None:
+            return {"error": "Make a line first."}
+        chosen = self._window.create_file_dialog(
+            webview.FileDialog.SAVE,
+            directory=str(Path.home() / "Documents"),
+            save_filename=f"{self._last['name']}.{kind}",
+            file_types=(f"{kind.upper()} sound (*.{kind})",),
+        )
+        if not chosen:
+            return {"cancelled": True}
+        path = Path(chosen if isinstance(chosen, str) else chosen[0])
+        if path.suffix.lower() != f".{kind}":
+            path = path.with_suffix(f".{kind}")
+        path.write_bytes(engine.encode(self._last["samples"], self._last["rate"], kind))
+        return {"path": str(path), "file": path.name}
+
+    def show_file(self, path: str) -> None:
+        """Open Explorer with the saved file selected."""
+        if os.name == "nt" and Path(path).is_file():
+            subprocess.Popen(["explorer", "/select,", str(Path(path))])
+
+
+def main() -> None:
+    api = Api()
+    api._window = webview.create_window(
+        "Citizen Telemetry Voices",
+        str(resource_dir() / "web" / "index.html"),
+        js_api=api,
+        width=920,
+        height=760,
+        min_size=(640, 560),
+        background_color="#111210",
+    )
+    webview.start()
+
+
+if __name__ == "__main__":
+    main()

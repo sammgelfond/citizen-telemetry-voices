@@ -1,0 +1,16 @@
+# Local Python and tools
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+
+# The voice model is downloaded at run time, never committed
+*.onnx
+*.bin
+*.part
+
+# Saved lines and local settings
+*.ogg
+*.wav
+.claude/
