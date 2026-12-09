@@ -41,12 +41,17 @@ MY LINES arrive avec la version de Citizen Telemetry qui suit la 1.0.0-rc.5. Ave
 
 ## Installation
 
-Une version prête à l'emploi (sans Python) arrive. Pour l'instant, lancez-le depuis les sources sous **Windows 10 ou 11** avec **[Python 3.14](https://www.python.org/downloads/)** :
+**Windows 10 ou 11**, rien d'autre à installer :
 
-1. **Code → Download ZIP** en haut de cette page, puis décompressez.
-2. Double-cliquez sur **`run.bat`**. La première fois il installe les paquets Python (quelques minutes), puis la fenêtre s'ouvre.
+1. Téléchargez **`CitizenTelemetryVoices-VERSION-windows.zip`** depuis la [dernière version](https://github.com/sammgelfond/citizen-telemetry-voices/releases).
+2. Décompressez-le où vous voulez (par exemple dans `Documents`), ouvrez le dossier `CitizenTelemetryVoices` et double-cliquez sur **`CitizenTelemetryVoices.exe`**.
+3. Windows peut prévenir que l'éditeur est inconnu (l'exe n'est pas signé) : cliquez sur **Informations complémentaires → Exécuter quand même**.
 
-Ou depuis un terminal :
+Pour le désinstaller, supprimez ce dossier, ainsi que `%LOCALAPPDATA%\CitizenTelemetryVoices` pour le modèle de voix.
+
+### Depuis les sources
+
+Avec **[Python 3.14](https://www.python.org/downloads/)** : **Code → Download ZIP** en haut de cette page, décompressez et double-cliquez sur **`run.bat`** (la première fois il installe les paquets Python, quelques minutes). Ou depuis un terminal :
 
 ```bat
 git clone https://github.com/sammgelfond/citizen-telemetry-voices.git

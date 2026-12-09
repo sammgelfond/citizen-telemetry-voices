@@ -39,12 +39,17 @@ MY LINES comes with the Citizen Telemetry version after 1.0.0-rc.5. With an olde
 
 ## Install
 
-A packaged download (no Python needed) is coming. For now, run it from the source files on **Windows 10 or 11** with **[Python 3.14](https://www.python.org/downloads/)**:
+**Windows 10 or 11**, nothing else to install:
 
-1. **Code → Download ZIP** at the top of this page, and unzip it.
-2. Double-click **`run.bat`**. The first time it sets up Python's packages (a few minutes), then the window opens.
+1. Download **`CitizenTelemetryVoices-VERSION-windows.zip`** from the [latest release](https://github.com/sammgelfond/citizen-telemetry-voices/releases).
+2. Unzip it anywhere (for example in `Documents`), open the `CitizenTelemetryVoices` folder and double-click **`CitizenTelemetryVoices.exe`**.
+3. Windows may warn that the app is from an unknown publisher (it is not signed): click **More info → Run anyway**.
 
-Or from a terminal:
+To remove it, delete that folder, and `%LOCALAPPDATA%\CitizenTelemetryVoices` for the voice model.
+
+### From the source files
+
+With **[Python 3.14](https://www.python.org/downloads/)**: **Code → Download ZIP** at the top of this page, unzip it and double-click **`run.bat`** (the first time it sets up Python's packages, a few minutes). Or from a terminal:
 
 ```bat
 git clone https://github.com/sammgelfond/citizen-telemetry-voices.git
@@ -80,7 +85,9 @@ Reports can be written in English or French.
 .venv\Scripts\python.exe -m unittest
 ```
 
-`engine.py` downloads the model and speaks a line; `voices_app.py` is the window (pywebview); `web/` is the page (plain HTML, CSS and JS). The tests never use the internet or your settings folders. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+`engine.py` downloads the model and speaks a line; `voices_app.py` is the window (pywebview); `web/` is the page (plain HTML, CSS and JS). The tests never use the internet or your settings folders.
+
+To build the .exe and its zip: `.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`, then `bash tools/build_exe.sh OUT_DIR` (Git Bash). The voice model is never bundled. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## License
 

@@ -21,12 +21,22 @@ body:
       required: true
 
   - type: dropdown
+    id: install
+    attributes:
+      label: How do you run it?
+      options:
+        - CitizenTelemetryVoices.exe (Windows zip)
+        - From the source files (run.bat / Python)
+    validations:
+      required: true
+
+  - type: dropdown
     id: where
     attributes:
       label: Where does it happen?
       multiple: true
       options:
-        - Starting the tool (run.bat)
+        - Starting the tool
         - Downloading the voices
         - SPEAK (making a line)
         - ADD TO CITIZEN TELEMETRY
@@ -68,7 +78,7 @@ body:
   - type: input
     id: python
     attributes:
-      label: Windows and Python versions
+      label: Windows version (and Python's, from the source files)
       description: Python's version is what `py -3.14 --version` prints.
       placeholder: Windows 11 24H2, Python 3.14.2
     validations:
