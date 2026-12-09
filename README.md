@@ -29,7 +29,7 @@ Citizen Telemetry ships 49 spoken lines ("Shields down", "Fuel low", "Quantum dr
 3. Happy with it? Click **+ ADD TO CITIZEN TELEMETRY**.
 4. In Citizen Telemetry: **ALERTS & SOUNDS** → your alert → **VOICE** → pick your line under **MY LINES**. Choose its **SOUND** (plain, cockpit chime or radio) and tick **SAY TWICE** if you want it repeated.
 
-MY LINES comes with the Citizen Telemetry version after 1.0.0-rc.5. With an older one, **SAVE AS OGG** (small) or **SAVE AS WAV** (plays anywhere), then in Citizen Telemetry leave **VOICE** on **OFF** and click **CHOOSE AUDIO FILE**.
+MY LINES needs [Citizen Telemetry 1.0.0](https://github.com/sammgelfond/citizen-telemetry/releases/latest) or newer. With an older one, **SAVE AS OGG** (small) or **SAVE AS WAV** (plays anywhere), then in Citizen Telemetry leave **VOICE** on **OFF** and click **CHOOSE AUDIO FILE**.
 
 ### Tips
 

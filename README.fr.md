@@ -31,7 +31,7 @@ L'interface de l'outil est en anglais, comme celle de Citizen Telemetry, et les 
 3. Ça vous plaît ? Cliquez sur **+ ADD TO CITIZEN TELEMETRY**.
 4. Dans Citizen Telemetry : **ALERTS & SOUNDS** → votre alerte → **VOICE** → choisissez votre phrase sous **MY LINES**. Choisissez son **SOUND** (plain, cockpit chime ou radio) et cochez **SAY TWICE** pour qu'elle soit répétée.
 
-MY LINES arrive avec la version de Citizen Telemetry qui suit la 1.0.0-rc.5. Avec une version plus ancienne, utilisez **SAVE AS OGG** (léger) ou **SAVE AS WAV** (lisible partout), puis dans Citizen Telemetry laissez **VOICE** sur **OFF** et cliquez sur **CHOOSE AUDIO FILE**.
+MY LINES demande [Citizen Telemetry 1.0.0](https://github.com/sammgelfond/citizen-telemetry/releases/latest) ou plus récent. Avec une version plus ancienne, utilisez **SAVE AS OGG** (léger) ou **SAVE AS WAV** (lisible partout), puis dans Citizen Telemetry laissez **VOICE** sur **OFF** et cliquez sur **CHOOSE AUDIO FILE**.
 
 ### Astuces
 
