@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import os
 import re
 import threading
@@ -59,6 +60,34 @@ def data_dir() -> Path:
 
 def models_dir() -> Path:
     return data_dir() / "models"
+
+
+# Citizen Telemetry lists the lines in this folder under MY LINES (its my_voices.py, same name rule).
+APP_LINE_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+
+
+def app_voices_dir() -> Path:
+    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+    return Path(base) / "CitizenTelemetry" / "voices"
+
+
+def voice_name(voice: str) -> str:
+    """af_heart → Heart."""
+    return voice.split("_", 1)[-1].capitalize()
+
+
+def add_to_app(folder: Path, name: str, ogg: bytes, text: str, voice: str) -> Path:
+    """Write <name>.ogg and <name>.json ({text, voice}) for Citizen Telemetry; same name = replaced."""
+    if not APP_LINE_NAME.match(name):
+        raise ValueError(f"Not a line name: {name!r}")
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{name}.ogg"
+    # The text first: the app lists a line by its .ogg and never sees one without its text.
+    for target, data in ((path.with_suffix(".json"), json.dumps({"text": text, "voice": voice}).encode("utf-8")), (path, ogg)):
+        part = target.with_name(target.name + ".part")
+        part.write_bytes(data)
+        os.replace(part, target)
+    return path
 
 
 def missing_files(folder: Path) -> list[ModelFile]:

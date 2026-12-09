@@ -2,8 +2,8 @@
 
     .venv/Scripts/python.exe voices_app.py
 
-Type a line, pick a voice, listen, then save it as OGG or WAV. In Citizen Telemetry, ALERTS &
-SOUNDS → an alert → CHOOSE AUDIO FILE plays it. The model is downloaded on first start; after
+Type a line, pick a voice, listen, then ADD TO CITIZEN TELEMETRY (ALERTS & SOUNDS lists it under
+MY LINES) or save it as OGG or WAV. The model is downloaded on first start; after
 that nothing leaves the PC.
 """
 from __future__ import annotations
@@ -82,7 +82,13 @@ class Api:
             samples, rate = self._speaker.speak(text, voice, speed)
         except ValueError as error:
             return {"error": str(error)}
-        self._last = {"samples": samples, "rate": rate, "name": engine.file_name(engine.clean_text(text), voice)}
+        self._last = {
+            "samples": samples,
+            "rate": rate,
+            "name": engine.file_name(engine.clean_text(text), voice),
+            "text": engine.clean_text(text),
+            "voice": engine.voice_name(voice),
+        }
         wav = engine.encode(samples, rate, "wav")
         return {"audio": base64.b64encode(wav).decode("ascii"), "seconds": round(len(samples) / rate, 2), "name": self._last["name"]}
 
@@ -102,6 +108,17 @@ class Api:
             path = path.with_suffix(f".{kind}")
         path.write_bytes(engine.encode(self._last["samples"], self._last["rate"], kind))
         return {"path": str(path), "file": path.name}
+
+    def add_to_app(self) -> dict:
+        """Put the line in Citizen Telemetry's voices folder: ALERTS & SOUNDS lists it under MY LINES."""
+        if not self._last:
+            return {"error": "Make a line first."}
+        ogg = engine.encode(self._last["samples"], self._last["rate"], "ogg")
+        try:
+            path = engine.add_to_app(engine.app_voices_dir(), self._last["name"], ogg, self._last["text"], self._last["voice"])
+        except (OSError, ValueError) as error:
+            return {"error": f"Could not add it: {error}"}
+        return {"path": str(path), "file": path.name, "text": self._last["text"]}
 
     def show_file(self, path: str) -> None:
         """Open Explorer with the saved file selected."""

@@ -81,7 +81,7 @@ async function speak() {
   } finally {
     busy = false;
     $("speak").disabled = false;
-    for (const id of ["replay", "save-ogg", "save-wav"]) $(id).disabled = !hasLine;
+    for (const id of ["replay", "add", "save-ogg", "save-wav"]) $(id).disabled = !hasLine;
   }
 }
 
@@ -92,9 +92,24 @@ async function save(kind) {
     setStatus(result.error.toUpperCase(), true);
     return;
   }
+  showSaved("SAVED", result);
+}
+
+function showSaved(what, result) {
+  $("saved-what").textContent = what;
   $("saved-name").textContent = result.file;
   $("saved").hidden = false;
   $("show").onclick = () => api.show_file(result.path);
+}
+
+async function addToApp() {
+  const result = await api.add_to_app();
+  if (result.error) {
+    setStatus(result.error.toUpperCase(), true);
+    return;
+  }
+  showSaved("ADDED TO CITIZEN TELEMETRY", result);
+  setStatus("PICK IT UNDER MY LINES IN ALERTS & SOUNDS");
 }
 
 function wire() {
@@ -119,6 +134,7 @@ function wire() {
     $("player").currentTime = 0;
     $("player").play();
   };
+  $("add").onclick = addToApp;
   $("save-ogg").onclick = () => save("ogg");
   $("save-wav").onclick = () => save("wav");
   $("download").onclick = async () => {

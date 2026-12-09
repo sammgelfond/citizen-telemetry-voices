@@ -13,8 +13,10 @@ Citizen Telemetry ships 49 spoken lines ("Shields down", "Fuel low", "Quantum dr
 
 1. Start the tool. The first time, click **DOWNLOAD THE VOICES** and wait for the download to finish.
 2. **Type a line** (up to 200 characters), **pick a voice**, set the **speed** and click **▶ SPEAK** (or Ctrl + Enter).
-3. Happy with it? **SAVE AS OGG** (small) or **SAVE AS WAV** (plays anywhere).
-4. In Citizen Telemetry: **ALERTS & SOUNDS** → your alert → leave **VOICE** on **OFF** → **CHOOSE AUDIO FILE** → pick the file. **PREVIEW** plays it.
+3. Happy with it? Click **+ ADD TO CITIZEN TELEMETRY**. The line goes to Citizen Telemetry's settings folder (`%LOCALAPPDATA%\CitizenTelemetry\voices`).
+4. In Citizen Telemetry: **ALERTS & SOUNDS** → your alert → **VOICE** → pick your line under **MY LINES**. **SOUND** (plain, cockpit chime, radio) and **SAY TWICE** work as with the built-in lines. MY LINES needs a Citizen Telemetry newer than 1.0.0-rc.5.
+
+You can also **SAVE AS OGG** (small) or **SAVE AS WAV** (plays anywhere) and use the file elsewhere, or in Citizen Telemetry with **VOICE** on **OFF** → **CHOOSE AUDIO FILE**.
 
 Tip: spell numbers and short names the way they are said ("two seven zero", "Vee-tol") when a voice reads them oddly.
 

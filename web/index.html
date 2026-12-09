@@ -55,20 +55,22 @@
       <h2>3 · SAVE IT</h2>
       <div class="row">
         <button class="button" id="replay" disabled>↻ PLAY AGAIN</button>
+        <button class="button accent" id="add" disabled>+ ADD TO CITIZEN TELEMETRY</button>
         <button class="button" id="save-ogg" disabled>SAVE AS OGG</button>
         <button class="button" id="save-wav" disabled>SAVE AS WAV</button>
         <span class="note" id="status"></span>
       </div>
-      <p class="saved" id="saved" hidden>SAVED · <b id="saved-name"></b> <button class="link" id="show">SHOW IN FOLDER</button></p>
+      <p class="saved" id="saved" hidden><span id="saved-what">SAVED</span> · <b id="saved-name"></b> <button class="link" id="show">SHOW IN FOLDER</button></p>
     </section>
 
     <section class="card how">
       <h2>USE IT IN CITIZEN TELEMETRY</h2>
       <ol>
-        <li>Open <b>ALERTS &amp; SOUNDS</b> and create an alert (or pick one).</li>
-        <li>Leave <b>VOICE</b> on <b>OFF</b> and click <b>CHOOSE AUDIO FILE</b>.</li>
-        <li>Pick the file you saved here. <b>PREVIEW</b> plays it.</li>
+        <li>Click <b>+ ADD TO CITIZEN TELEMETRY</b>.</li>
+        <li>In Citizen Telemetry, open <b>ALERTS &amp; SOUNDS</b> and create an alert (or pick one).</li>
+        <li>In <b>VOICE</b>, pick your line under <b>MY LINES</b>. You can still choose <b>PLAIN</b>, <b>COCKPIT CHIME</b> or <b>RADIO</b>.</li>
       </ol>
+      <p class="note">A saved OGG or WAV file works too: leave VOICE on OFF and click CHOOSE AUDIO FILE. MY LINES needs a Citizen Telemetry newer than 1.0.0-rc.5.</p>
       <p class="note">OGG files are small; WAV plays anywhere. Every line is trimmed and brought to the same loudness as Citizen Telemetry's own lines.</p>
     </section>
   </main>

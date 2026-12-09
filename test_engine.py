@@ -1,5 +1,6 @@
 import hashlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -108,6 +109,32 @@ class LineTest(unittest.TestCase):
     def test_data_lives_in_its_own_folder(self):
         with mock.patch.dict("os.environ", {"LOCALAPPDATA": "C:/Data"}):
             self.assertEqual(engine.models_dir(), Path("C:/Data/CitizenTelemetryVoices/models"))
+
+
+class AddToAppTest(unittest.TestCase):
+    def test_writes_the_line_and_its_text_for_citizen_telemetry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "CitizenTelemetry" / "voices"
+            path = engine.add_to_app(target, "shields-down-heart", b"OggS1", "Shields down.", "Heart")
+            self.assertEqual(path, target / "shields-down-heart.ogg")
+            self.assertEqual(path.read_bytes(), b"OggS1")
+            self.assertEqual(json.loads(path.with_suffix(".json").read_text(encoding="utf-8")), {"text": "Shields down.", "voice": "Heart"})
+            engine.add_to_app(target, "shields-down-heart", b"OggS2", "Shields down.", "Heart")
+            self.assertEqual(path.read_bytes(), b"OggS2")
+            self.assertEqual(sorted(item.name for item in target.iterdir()), ["shields-down-heart.json", "shields-down-heart.ogg"])
+            for name in ("../x", "Bad", "", "a" * 65):
+                with self.assertRaises(ValueError):
+                    engine.add_to_app(target, name, b"OggS", "x", "Heart")
+
+    def test_every_file_name_is_one_the_app_accepts(self):
+        for voice in ("af_heart", "bf_emma", "af_jessica", "am_michael"):
+            for text in ("Shields down.", "word " * 40, "!!!", "Écran 3"):
+                self.assertRegex(engine.file_name(engine.clean_text(text), voice), engine.APP_LINE_NAME)
+        self.assertEqual(engine.voice_name("af_heart"), "Heart")
+
+    def test_the_app_folder_is_citizen_telemetrys_settings(self):
+        with mock.patch.dict("os.environ", {"LOCALAPPDATA": "C:/Data"}):
+            self.assertEqual(engine.app_voices_dir(), Path("C:/Data/CitizenTelemetry/voices"))
 
 
 if __name__ == "__main__":
