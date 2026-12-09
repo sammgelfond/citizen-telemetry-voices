@@ -1,42 +1,78 @@
+<img src="assets/logo.svg" width="88" alt="Citizen Telemetry Voices logo: a brass hexagon with a sound wave">
+
 # Citizen Telemetry Voices
 
 **Make your own spoken alerts for [Citizen Telemetry](https://github.com/sammgelfond/citizen-telemetry), in the same voices as its built-in ones.**
 
-Citizen Telemetry ships 49 spoken lines ("Shields down", "Fuel low", "Quantum drive ready"…). This small Windows tool lets you make any other line: type it, pick a voice, listen, save it. Then use the file in Citizen Telemetry like any alert sound.
+[English](README.md) · [Français](README.fr.md) · [Citizen Telemetry](https://github.com/sammgelfond/citizen-telemetry) · [![Checks](https://github.com/sammgelfond/citizen-telemetry-voices/actions/workflows/checks.yml/badge.svg)](https://github.com/sammgelfond/citizen-telemetry-voices/actions/workflows/checks.yml) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-d3b77f)](LICENSE) [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/sammgelfond)
 
-- **The same voices:** Heart, Bella and Emma, the voices of Citizen Telemetry's own lines, plus 25 more English voices.
-- **The same finish:** every line is trimmed and brought to the same loudness as the built-in ones.
+Citizen Telemetry ships 49 spoken lines ("Shields down", "Fuel low", "Quantum drive ready"…). This small Windows tool lets you make any other line: type it, pick a voice, listen, and send it to Citizen Telemetry in one click.
+
+![Citizen Telemetry Voices: a line typed, the Emma voice picked, and the line added to Citizen Telemetry](screenshots/maker.png)
+
+## What you get
+
+- **The same voices:** Heart, Bella and Emma, the voices of Citizen Telemetry's own lines, plus 25 more English voices (American and British).
+- **The same finish:** every line is trimmed and brought to the same loudness as the built-in ones, so your lines do not stand out.
+- **One click to the app:** **+ ADD TO CITIZEN TELEMETRY** puts the line in the app's **MY LINES** list. Cockpit chime, radio and SAY TWICE work on it like on the built-in lines.
 - **Offline:** the voice model downloads once (about 206 MB); after that nothing leaves your PC.
-- **Free and open source** (GPL-3.0).
+- **Free and open source** (GPL-3.0). The lines you make are yours.
+
+| First start | Your line in Citizen Telemetry |
+| --- | --- |
+| ![First start: the voice model downloads once](screenshots/first-start.png) | ![ALERTS & SOUNDS in Citizen Telemetry: the Gear down alert speaks "Gear down. Ready to land." in Emma's voice, with the cockpit chime](screenshots/my-lines.png) |
 
 ## Use it
 
 1. Start the tool. The first time, click **DOWNLOAD THE VOICES** and wait for the download to finish.
-2. **Type a line** (up to 200 characters), **pick a voice**, set the **speed** and click **▶ SPEAK** (or Ctrl + Enter).
-3. Happy with it? Click **+ ADD TO CITIZEN TELEMETRY**. The line goes to Citizen Telemetry's settings folder (`%LOCALAPPDATA%\CitizenTelemetry\voices`).
-4. In Citizen Telemetry: **ALERTS & SOUNDS** → your alert → **VOICE** → pick your line under **MY LINES**. **SOUND** (plain, cockpit chime, radio) and **SAY TWICE** work as with the built-in lines. MY LINES needs a Citizen Telemetry newer than 1.0.0-rc.5.
+2. **Type a line** (up to 200 characters), **pick a voice**, set the **speed** and click **▶ SPEAK** (or Ctrl + Enter). Not quite right? Change a word or the speed and speak again.
+3. Happy with it? Click **+ ADD TO CITIZEN TELEMETRY**.
+4. In Citizen Telemetry: **ALERTS & SOUNDS** → your alert → **VOICE** → pick your line under **MY LINES**. Choose its **SOUND** (plain, cockpit chime or radio) and tick **SAY TWICE** if you want it repeated.
 
-You can also **SAVE AS OGG** (small) or **SAVE AS WAV** (plays anywhere) and use the file elsewhere, or in Citizen Telemetry with **VOICE** on **OFF** → **CHOOSE AUDIO FILE**.
+MY LINES comes with the Citizen Telemetry version after 1.0.0-rc.5. With an older one, **SAVE AS OGG** (small) or **SAVE AS WAV** (plays anywhere), then in Citizen Telemetry leave **VOICE** on **OFF** and click **CHOOSE AUDIO FILE**.
 
-Tip: spell numbers and short names the way they are said ("two seven zero", "Vee-tol") when a voice reads them oddly.
+### Tips
 
-## Run it
+- Spell numbers and short names the way they are said: "two seven zero", "Vee-tol".
+- Short lines work best as alerts: two to five words.
+- To remove a line from MY LINES, delete its `.ogg` file in `%LOCALAPPDATA%\CitizenTelemetry\voices` (**SHOW IN FOLDER** opens it). An alert that used it shows **FILE MISSING**.
 
-A packaged download is coming. For now, run it from the source files with **Python 3.14** on **Windows 10 or 11**:
+## Install
+
+A packaged download (no Python needed) is coming. For now, run it from the source files on **Windows 10 or 11** with **[Python 3.14](https://www.python.org/downloads/)**:
+
+1. **Code → Download ZIP** at the top of this page, and unzip it.
+2. Double-click **`run.bat`**. The first time it sets up Python's packages (a few minutes), then the window opens.
+
+Or from a terminal:
 
 ```bat
+git clone https://github.com/sammgelfond/citizen-telemetry-voices.git
+cd citizen-telemetry-voices
 py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe voices_app.py
 ```
 
-Or double-click `run.bat`, which does the same (it sets things up the first time).
-
 ## Privacy
 
-The only time the tool uses the internet is the first download of the voice model, from the [kokoro-onnx releases on GitHub](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) (sent with the User-Agent "CitizenTelemetryVoices"). Each file is checked against a fixed size and SHA-256 before it is kept. Your lines are made on your PC and saved only where you choose.
+The only time the tool uses the internet is the first download of the voice model, from the [kokoro-onnx releases on GitHub](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) (sent with the User-Agent "CitizenTelemetryVoices"). Each file is checked against a fixed size and SHA-256 before it is kept. Your lines are made on your PC and saved only in Citizen Telemetry's settings folder or where you choose.
 
-The model lives in `%LOCALAPPDATA%\CitizenTelemetryVoices\models`. Delete that folder to free the space.
+Where things are:
+
+| What | Where |
+| --- | --- |
+| The voice model (206 MB) | `%LOCALAPPDATA%\CitizenTelemetryVoices\models`: delete it to free the space |
+| Lines added to Citizen Telemetry | `%LOCALAPPDATA%\CitizenTelemetry\voices` |
+
+## Report a problem or suggest an idea
+
+- **Something does not work:** [open a bug report](https://github.com/sammgelfond/citizen-telemetry-voices/issues/new?template=bug_report.yml).
+- **A word sounds wrong:** [tell us which one](https://github.com/sammgelfond/citizen-telemetry-voices/issues/new?template=pronunciation.yml); a different spelling often fixes it.
+- **An idea:** [suggest it](https://github.com/sammgelfond/citizen-telemetry-voices/issues/new?template=feature_request.yml).
+- **A problem in Citizen Telemetry itself:** report it on [Citizen Telemetry's page](https://github.com/sammgelfond/citizen-telemetry/issues).
+
+Reports can be written in English or French.
 
 ## Develop
 
@@ -44,7 +80,7 @@ The model lives in `%LOCALAPPDATA%\CitizenTelemetryVoices\models`. Delete that f
 .venv\Scripts\python.exe -m unittest
 ```
 
-`engine.py` downloads the model and speaks a line; `voices_app.py` is the window (pywebview); `web/` is the page. The tests never use the internet or your settings folder.
+`engine.py` downloads the model and speaks a line; `voices_app.py` is the window (pywebview); `web/` is the page (plain HTML, CSS and JS). The tests never use the internet or your settings folders. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## License
 

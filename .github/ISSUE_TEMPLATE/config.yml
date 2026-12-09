@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A problem or idea for Citizen Telemetry itself
+    url: https://github.com/sammgelfond/citizen-telemetry/issues/new/choose
+    about: The dashboard, cockpit panels, HUDs, ALERTS & SOUNDS… are on Citizen Telemetry's page.

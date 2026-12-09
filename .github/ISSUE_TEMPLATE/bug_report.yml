@@ -1,0 +1,83 @@
+name: Bug report
+description: Something does not work or looks wrong.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Citizen Telemetry Voices! A few details help a lot to find the problem.
+        English or French, both are fine.
+        **Privacy:** error messages and screenshots can show your Windows user name in folder
+        paths. Please hide it before posting.
+
+  - type: input
+    id: version
+    attributes:
+      label: Tool version
+      description: Shown at the top right of the window.
+      placeholder: v0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Starting the tool (run.bat)
+        - Downloading the voices
+        - SPEAK (making a line)
+        - ADD TO CITIZEN TELEMETRY
+        - SAVE AS OGG / WAV
+        - The line in Citizen Telemetry (MY LINES)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead. Copy any red error text from the window.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: The steps, and the line you typed if it matters.
+      placeholder: |
+        1. Type "Shields down."
+        2. Pick the Emma voice
+        3. Click SPEAK…
+    validations:
+      required: true
+
+  - type: input
+    id: citizen-telemetry
+    attributes:
+      label: Citizen Telemetry version
+      description: Only if the problem is with MY LINES. Shown in SETTINGS → UPDATES.
+      placeholder: 1.0.0-rc.6
+    validations:
+      required: false
+
+  - type: input
+    id: python
+    attributes:
+      label: Windows and Python versions
+      description: Python's version is what `py -3.14 --version` prints.
+      placeholder: Windows 11 24H2, Python 3.14.2
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag them here.
+    validations:
+      required: false

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <title>Citizen Telemetry Voices</title>
+  <rect width="64" height="64" rx="12" fill="#111210"/>
+  <g fill="none" stroke="#d3b77f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 7 54 19.5v25L32 57 10 44.5v-25Z"/>
+    <path d="M22 28v8M27 24v16M32 19v26M37 23v18M42 28v8" stroke="#f0d7a2"/>
+  </g>
+</svg>

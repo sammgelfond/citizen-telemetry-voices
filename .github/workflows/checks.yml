@@ -1,0 +1,30 @@
+name: Checks
+
+# The tests on every push and pull request, on Windows like the tool.
+# They never download the voice model: the download is tested with a fake.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Python packages
+        run: python -m pip install -r requirements.txt
+
+      - name: Tests
+        run: python -m unittest -v

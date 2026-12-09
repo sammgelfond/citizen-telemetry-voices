@@ -1,6 +1,6 @@
 # Citizen Telemetry Voices: notes for Claude
 
-A small Windows tool (Python, pywebview) that makes spoken alert lines with Kokoro, for players of Citizen Telemetry (a separate repo, `sammgelfond/citizen-telemetry`). The two programs share only audio files: the player saves a line here and picks it in Citizen Telemetry's ALERTS & SOUNDS → CHOOSE AUDIO FILE. Never import code from one repo into the other.
+A small Windows tool (Python, pywebview) that makes spoken alert lines with Kokoro, for players of Citizen Telemetry (a separate repo, `sammgelfond/citizen-telemetry`). The two programs share only files: ADD TO CITIZEN TELEMETRY writes `<name>.ogg` + `<name>.json` (`{text, voice}`) in `%LOCALAPPDATA%\CitizenTelemetry\voices` (`add_to_app()`, `app_voices_dir()`), which the app lists under MY LINES (its `my_voices.py`: same name rule `APP_LINE_NAME`, OGG only); SAVE AS OGG/WAV still works with CHOOSE AUDIO FILE. Never import code from one repo into the other; keep the name rule and the folder in step with the app.
 
 ## Commands
 
@@ -17,6 +17,7 @@ A small Windows tool (Python, pywebview) that makes spoken alert lines with Koko
 - **Lines sound like Citizen Telemetry's shipped ones:** `tidy()` (trim, RMS 0.1, peak 0.95) matches `tools/voices/make_voices.py` there; keep them in step. `IN_APP` lists the app's three voices (af_heart, af_bella, bf_emma), shown first.
 - Tests never use the internet or the real settings folder (fake opener, temporary folders).
 - Commit and push only when the user asks.
+- GitHub page: README.md and README.fr.md (keep both in step), screenshots in `screenshots/` (taken from the real window over CDP, with a scratch LOCALAPPDATA, never the player's folders), issue templates in `.github/ISSUE_TEMPLATE` (bug, pronunciation, idea), `checks.yml` runs the tests on Windows. Add player-visible changes to CHANGELOG.md under Unreleased.
 
 ## Code notes
 

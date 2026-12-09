@@ -1,0 +1,43 @@
+name: A word sounds wrong
+description: A voice says a word oddly (a ship name, a game term, a number…).
+title: "[Pronunciation] "
+labels: ["pronunciation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The voices read English text with espeak-ng, which guesses how rare words are said.
+        Writing the word the way it sounds ("Vee-tol", "two seven zero") often fixes it at once:
+        say below if you found a spelling that works, it helps other players too.
+
+  - type: input
+    id: line
+    attributes:
+      label: The line you typed
+      placeholder: VTOL engaged.
+    validations:
+      required: true
+
+  - type: input
+    id: voice
+    attributes:
+      label: Voice and speed
+      placeholder: Emma · UK, female, speed 1.00×
+    validations:
+      required: true
+
+  - type: textarea
+    id: heard
+    attributes:
+      label: What you hear, and how it should sound
+      placeholder: It says "vee-tee-oh-ell"; players say "vee-tol".
+    validations:
+      required: true
+
+  - type: input
+    id: workaround
+    attributes:
+      label: A spelling that works (if you found one)
+      placeholder: Vee-tol engaged.
+    validations:
+      required: false
