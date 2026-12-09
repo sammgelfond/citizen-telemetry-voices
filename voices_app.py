@@ -19,7 +19,7 @@ import webview
 
 import engine
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 
 def resource_dir() -> Path:
@@ -126,7 +126,59 @@ class Api:
             subprocess.Popen(["explorer", "/select,", str(Path(path))])
 
 
+ZONE_STREAM = ":Zone.Identifier"
+
+
+def is_packaged() -> bool:
+    return bool(getattr(sys, "frozen", False))
+
+
+def unblock_libraries(folder: Path) -> int:
+    """Remove Windows' "downloaded from the internet" mark from the .dll files under `folder`.
+
+    Unzipped with Explorer, every file of the downloaded zip keeps that mark (an NTFS stream named
+    Zone.Identifier), and .NET Framework then refuses to load pythonnet's Python.Runtime.dll: the
+    window never opens. The tool's own files are trusted, so the mark is dropped before pywebview
+    loads them. Returns how many were unblocked; a file that cannot be changed is left as it is.
+    """
+    unblocked = 0
+    for library in folder.rglob("*.dll"):
+        try:
+            Path(str(library) + ZONE_STREAM).unlink()
+        except OSError:  # no mark, a read-only folder, or a drive without NTFS streams
+            continue
+        unblocked += 1
+    return unblocked
+
+
+def show_startup_error(error: BaseException) -> None:
+    """Without a console, a failed start would vanish without a word: say it in a message box."""
+    import ctypes
+
+    hint = ""
+    if "Python.Runtime" in str(error):
+        hint = (
+            "\n\nWindows may be blocking the tool's files because they were downloaded. "
+            "Right-click the downloaded zip, choose Properties, tick Unblock, click OK, "
+            "then unzip it again."
+        )
+    text = f"Citizen Telemetry Voices could not start.\n\n{type(error).__name__}: {error}{hint}"
+    ctypes.windll.user32.MessageBoxW(None, text, "Citizen Telemetry Voices", 0x10)  # MB_ICONERROR
+
+
 def main() -> None:
+    if not is_packaged():
+        open_window()
+        return
+    try:
+        unblock_libraries(resource_dir())
+        open_window()
+    except Exception as error:  # noqa: BLE001 - shown to the player, then the tool stops
+        show_startup_error(error)
+        sys.exit(1)
+
+
+def open_window() -> None:
     api = Api()
     api._window = webview.create_window(
         "Citizen Telemetry Voices",

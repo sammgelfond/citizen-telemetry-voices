@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -135,6 +136,32 @@ class AddToAppTest(unittest.TestCase):
     def test_the_app_folder_is_citizen_telemetrys_settings(self):
         with mock.patch.dict("os.environ", {"LOCALAPPDATA": "C:/Data"}):
             self.assertEqual(engine.app_voices_dir(), Path("C:/Data/CitizenTelemetry/voices"))
+
+
+
+class UnblockTest(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "win32", "NTFS streams are a Windows thing")
+    def test_unblock_drops_the_download_mark_from_libraries_only(self):
+        import voices_app
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "pythonnet" / "runtime").mkdir(parents=True)
+            marked = root / "pythonnet" / "runtime" / "Python.Runtime.dll"
+            clean = root / "clean.dll"
+            page = root / "index.html"
+            for path in (marked, clean, page):
+                path.write_bytes(b"x")
+            for path in (marked, page):
+                try:
+                    Path(str(path) + voices_app.ZONE_STREAM).write_text("[ZoneTransfer]\nZoneId=3\n")
+                except OSError:
+                    self.skipTest("the temporary folder has no NTFS streams")
+            self.assertEqual(voices_app.unblock_libraries(root), 1)
+            self.assertFalse(Path(str(marked) + voices_app.ZONE_STREAM).exists())
+            self.assertEqual(marked.read_bytes(), b"x")
+            self.assertTrue(Path(str(page) + voices_app.ZONE_STREAM).exists())
+            self.assertEqual(voices_app.unblock_libraries(root), 0)
 
 
 if __name__ == "__main__":

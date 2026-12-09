@@ -4,6 +4,13 @@ What changed in Citizen Telemetry Voices, newest first.
 
 ## Unreleased
 
+## 0.1.1
+
+- **The .exe starts when unzipped with Windows Explorer.** 0.1.0 stopped with "Failed to resolve
+  Python.Runtime.Loader.Initialize": Windows marks every file of a downloaded zip, and .NET then
+  refused the window's library. The tool now drops that mark from its own libraries at start, and
+  explains what to do in a message if it still cannot start.
+
 ## 0.1.0
 
 - **CitizenTelemetryVoices.exe:** a Windows zip, nothing else to install.
