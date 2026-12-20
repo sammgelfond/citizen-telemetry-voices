@@ -22,6 +22,6 @@ A small Windows tool (Python, pywebview) that makes spoken alert lines with Koko
 
 ## Code notes
 
-- `engine.py`: model files, download, `Speaker` (Kokoro loaded once, one line at a time under a lock), `tidy()`, `encode()` (OGG Opus or WAV), `file_name()`.
-- `voices_app.py`: `Api` is the page's `window.pywebview.api`; its attributes are private (pywebview exposes public ones to the page). Each call runs on its own thread.
-- `web/`: plain HTML, CSS and JS, no build step; Citizen Telemetry's BRASS colours.
+- `engine.py`: model files, download, `Speaker` (Kokoro loaded once, one line at a time under a lock), `tidy()`, `encode()` (OGG Opus or WAV), `file_name()`. MY LINES: `free_name()` (a line never takes another's file; the same text and voice replaces itself), `app_lines()` (listed like the app does), `delete_line()`; every name goes through `line_path()`. `drop_damaged()` deletes a model file with a wrong SHA-256, only after the voices failed to load.
+- `voices_app.py`: `Api` is the page's `window.pywebview.api`; its attributes are private (pywebview exposes public ones to the page). Each call runs on its own thread. What can go wrong is returned as `{error}`.
+- `web/`: plain HTML, CSS and JS, no build step; Citizen Telemetry's BRASS colours. `spoken` in `app.js` is what the last line was made from: ADD and SAVE are off when the page says something else.

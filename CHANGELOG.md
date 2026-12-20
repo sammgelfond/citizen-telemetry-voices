@@ -4,6 +4,15 @@ What changed in Citizen Telemetry Voices, newest first.
 
 ## Unreleased
 
+- **MY LINES in the tool:** the lines you added to Citizen Telemetry, to play again or delete.
+- **A line no longer replaces another one.** Two long lines starting with the same words, or lines
+  that differ only by a sign ("Fuel 10", "Fuel 10%"), got the same file name: the second took the
+  place of the first, also in the alerts that used it.
+- **ADD and SAVE always use what the window shows.** After a change of text, voice or speed, they
+  wait for SPEAK instead of taking the line made before the change.
+- **Errors are shown:** a file that cannot be saved, and voices that do not load (TRY AGAIN, or a
+  new download when a voice file is damaged) instead of "LOADING THE VOICES…" for ever.
+
 ## 1.0.0
 
 - **First stable version**, the same as 0.1.1: make a line with the Kokoro voices, add it to

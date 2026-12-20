@@ -15,6 +15,7 @@ Citizen Telemetry ships 49 spoken lines ("Shields down", "Fuel low", "Quantum dr
 - **The same voices:** Heart, Bella and Emma, the voices of Citizen Telemetry's own lines, plus 25 more English voices (American and British).
 - **The same finish:** every line is trimmed and brought to the same loudness as the built-in ones, so your lines do not stand out.
 - **One click to the app:** **+ ADD TO CITIZEN TELEMETRY** puts the line in the app's **MY LINES** list. Cockpit chime, radio and SAY TWICE work on it like on the built-in lines.
+- **Your lines in one list:** play again or delete the ones you added to Citizen Telemetry, without looking for their files.
 - **Offline:** the voice model downloads once (about 206 MB); after that nothing leaves your PC.
 - **Free and open source** (GPL-3.0). The lines you make are yours.
 
@@ -35,7 +36,7 @@ MY LINES needs [Citizen Telemetry 1.0.0](https://github.com/sammgelfond/citizen-
 
 - Spell numbers and short names the way they are said: "two seven zero", "Vee-tol".
 - Short lines work best as alerts: two to five words.
-- To remove a line from MY LINES, delete its `.ogg` file in `%LOCALAPPDATA%\CitizenTelemetry\voices` (**SHOW IN FOLDER** opens it). An alert that used it shows **FILE MISSING**.
+- To remove a line from MY LINES, click **DELETE** beside it in the tool's own **MY LINES** list. An alert that used it shows **FILE MISSING**.
 
 ## Install
 

@@ -3,7 +3,7 @@
     .venv/Scripts/python.exe voices_app.py
 
 Type a line, pick a voice, listen, then ADD TO CITIZEN TELEMETRY (ALERTS & SOUNDS lists it under
-MY LINES) or save it as OGG or WAV. The model is downloaded on first start; after
+MY LINES) or save it as OGG or WAV. The lines already added can be played and deleted. The model is downloaded on first start; after
 that nothing leaves the PC.
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ import webview
 
 import engine
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def resource_dir() -> Path:
@@ -70,10 +70,19 @@ class Api:
         finally:
             self._downloading = False
 
-    def voices(self) -> list[dict]:
+    def voices(self) -> dict:
+        """The voices to pick from, or why they did not load; a damaged model file is dropped."""
         if engine.missing_files(self._folder):
-            return []
-        return [{"id": voice, "label": engine.voice_label(voice), "inApp": voice in engine.IN_APP} for voice in self._speaker.voices()]
+            return {"error": "Download the voices first."}
+        try:
+            names = self._speaker.voices()
+        except Exception as error:  # onnxruntime has its own kinds; the page shows it
+            try:
+                damaged = engine.drop_damaged(self._folder)
+            except OSError:
+                damaged = False
+            return {"error": "A voice file was damaged: download it again." if damaged else str(error)}
+        return {"voices": [{"id": voice, "label": engine.voice_label(voice), "inApp": voice in engine.IN_APP} for voice in names]}
 
     def speak(self, text: str, voice: str, speed: float) -> dict:
         if engine.missing_files(self._folder):
@@ -106,7 +115,11 @@ class Api:
         path = Path(chosen if isinstance(chosen, str) else chosen[0])
         if path.suffix.lower() != f".{kind}":
             path = path.with_suffix(f".{kind}")
-        path.write_bytes(engine.encode(self._last["samples"], self._last["rate"], kind))
+        data = engine.encode(self._last["samples"], self._last["rate"], kind)
+        try:
+            path.write_bytes(data)
+        except OSError as error:
+            return {"error": f"Could not save it: {error.strerror or error}"}
         return {"path": str(path), "file": path.name}
 
     def add_to_app(self) -> dict:
@@ -119,6 +132,27 @@ class Api:
         except (OSError, ValueError) as error:
             return {"error": f"Could not add it: {error}"}
         return {"path": str(path), "file": path.name, "text": self._last["text"]}
+
+    def lines(self) -> dict:
+        """The lines in Citizen Telemetry's MY LINES."""
+        try:
+            return {"lines": engine.app_lines(engine.app_voices_dir())}
+        except OSError as error:
+            return {"error": f"Could not read your lines: {error.strerror or error}"}
+
+    def line_audio(self, name: str) -> dict:
+        try:
+            data = engine.line_path(engine.app_voices_dir(), name).read_bytes()
+        except (OSError, ValueError):
+            return {"error": "This line is no longer there."}
+        return {"audio": base64.b64encode(data).decode("ascii")}
+
+    def delete_line(self, name: str) -> dict:
+        try:
+            engine.delete_line(engine.app_voices_dir(), name)
+        except (OSError, ValueError) as error:
+            return {"error": f"Could not delete it: {getattr(error, 'strerror', None) or error}"}
+        return {}
 
     def show_file(self, path: str) -> None:
         """Open Explorer with the saved file selected."""

@@ -76,18 +76,69 @@ def voice_name(voice: str) -> str:
     return voice.split("_", 1)[-1].capitalize()
 
 
-def add_to_app(folder: Path, name: str, ogg: bytes, text: str, voice: str) -> Path:
-    """Write <name>.ogg and <name>.json ({text, voice}) for Citizen Telemetry; same name = replaced."""
-    if not APP_LINE_NAME.match(name):
+def line_path(folder: Path, name: str) -> Path:
+    """The .ogg of a line; its name can never point outside the folder."""
+    if not APP_LINE_NAME.fullmatch(name):
         raise ValueError(f"Not a line name: {name!r}")
+    return folder / f"{name}.ogg"
+
+
+def line_details(path: Path) -> dict[str, str]:
+    """The text and voice kept beside a line's .ogg ("" when missing or unreadable)."""
+    try:
+        details = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        details = None
+    if not isinstance(details, dict):
+        details = {}
+    return {key: " ".join(value.split()) if isinstance(value := details.get(key), str) else "" for key in ("text", "voice")}
+
+
+def free_name(folder: Path, name: str, text: str, voice: str) -> str:
+    """`name`, or name-2, name-3… when another line has it (long lines can start with the same words).
+
+    The same text in the same voice keeps its name: it is that line made again, and replaces it.
+    """
+    line_path(folder, name)  # refuses what is not a name, before it is shortened below
+    number = 1
+    while True:
+        suffix = f"-{number}" if number > 1 else ""
+        candidate = f"{name[:64 - len(suffix)]}{suffix}"
+        path = line_path(folder, candidate)
+        if not path.exists() or line_details(path) == {"text": text, "voice": voice}:
+            return candidate
+        number += 1
+
+
+def add_to_app(folder: Path, name: str, ogg: bytes, text: str, voice: str) -> Path:
+    """Write <name>.ogg and <name>.json ({text, voice}) for Citizen Telemetry; never over another line."""
+    path = line_path(folder, free_name(folder, name, text, voice))
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{name}.ogg"
     # The text first: the app lists a line by its .ogg and never sees one without its text.
     for target, data in ((path.with_suffix(".json"), json.dumps({"text": text, "voice": voice}).encode("utf-8")), (path, ogg)):
         part = target.with_name(target.name + ".part")
         part.write_bytes(data)
         os.replace(part, target)
     return path
+
+
+def app_lines(folder: Path) -> list[dict[str, str]]:
+    """The lines in Citizen Telemetry's MY LINES, by their text like in the app."""
+    if not folder.is_dir():
+        return []
+    found = []
+    for path in folder.iterdir():
+        if path.suffix == ".ogg" and APP_LINE_NAME.fullmatch(path.stem) and path.is_file():
+            details = line_details(path)
+            found.append({"name": path.stem, "text": details["text"] or path.stem.replace("-", " "), "voice": details["voice"]})
+    return sorted(found, key=lambda line: (line["text"].lower(), line["name"]))
+
+
+def delete_line(folder: Path, name: str) -> None:
+    """Remove a line from MY LINES. The .ogg first: the app lists a line by it."""
+    path = line_path(folder, name)
+    path.unlink(missing_ok=True)
+    path.with_suffix(".json").unlink(missing_ok=True)
 
 
 def missing_files(folder: Path) -> list[ModelFile]:
@@ -117,6 +168,21 @@ def download(folder: Path, progress: Callable[[int, int], None], opener=urllib.r
             part.replace(folder / item.name)
         finally:
             part.unlink(missing_ok=True)
+
+
+def drop_damaged(folder: Path) -> bool:
+    """Delete the model files whose SHA-256 is wrong, so that they download again. True if any was."""
+    dropped = False
+    for item in FILES:
+        path = folder / item.name
+        if not path.is_file():
+            continue
+        with open(path, "rb") as handle:
+            good = hashlib.file_digest(handle, "sha256").hexdigest() == item.sha256
+        if not good:
+            path.unlink()
+            dropped = True
+    return dropped
 
 
 def voice_label(voice: str) -> str:

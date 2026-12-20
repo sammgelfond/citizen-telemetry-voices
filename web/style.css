@@ -269,6 +269,57 @@ input[type="range"] {
   text-decoration: underline;
 }
 
+#retry {
+  justify-self: start;
+}
+
+#retry[hidden] {
+  display: none;
+}
+
+h2 span {
+  color: var(--muted);
+}
+
+.lines {
+  display: grid;
+  max-height: 300px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lines:empty {
+  display: none;
+}
+
+.lines li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 0;
+  border-bottom: 1px solid var(--edge-soft);
+}
+
+.line-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.button.small {
+  flex: none;
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 0.68rem;
+}
+
+.button.danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
 .how ol {
   margin: 0;
   padding-left: 20px;

@@ -62,6 +62,15 @@ class DownloadTest(unittest.TestCase):
         with mock.patch.object(engine, "FILES", self.files):
             self.assertIn("model.onnx", [item.name for item in engine.missing_files(self.folder)])
 
+    def test_a_damaged_file_of_the_right_size_is_dropped(self):
+        (self.folder / "model.onnx").write_bytes(b"x" * 3000)
+        (self.folder / "voices.bin").write_bytes(self.contents["voices.bin"])
+        with mock.patch.object(engine, "FILES", self.files):
+            self.assertEqual(engine.missing_files(self.folder), [])
+            self.assertTrue(engine.drop_damaged(self.folder))
+            self.assertEqual([item.name for item in engine.missing_files(self.folder)], ["model.onnx"])
+            self.assertFalse(engine.drop_damaged(self.folder))
+
     def test_pinned_files_come_from_the_kokoro_onnx_release(self):
         for item in engine.FILES:
             self.assertTrue(item.url.startswith("https://github.com/thewh1teagle/kokoro-onnx/releases/download/"))
@@ -127,6 +136,44 @@ class AddToAppTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     engine.add_to_app(target, name, b"OggS", "x", "Heart")
 
+    def test_a_line_never_replaces_another_one(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            first = "Warning, the quantum drive is overheating, shut it down now"
+            second = "Warning, the quantum drive is overheating, shut it off"
+            name = engine.file_name(first, "af_heart")
+            self.assertEqual(name, engine.file_name(second, "af_heart"))
+            one = engine.add_to_app(target, name, b"OggS1", first, "Heart")
+            two = engine.add_to_app(target, name, b"OggS2", second, "Heart")
+            self.assertEqual((one.stem, two.stem), (name, f"{name}-2"))
+            self.assertEqual(engine.add_to_app(target, name, b"OggS3", second, "Heart"), two)
+            self.assertEqual((one.read_bytes(), two.read_bytes()), (b"OggS1", b"OggS3"))
+            # A file without its text is someone's line too; the number never makes a name too long.
+            (target / f"{'a' * 64}.ogg").write_bytes(b"OggS")
+            self.assertEqual(engine.add_to_app(target, "a" * 64, b"OggS", "x", "Heart").stem, "a" * 62 + "-2")
+
+    def test_lines_are_listed_and_deleted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "voices"
+            self.assertEqual(engine.app_lines(target), [])
+            engine.add_to_app(target, "b-heart", b"OggS", "Bravo.", "Heart")
+            engine.add_to_app(target, "z-emma", b"OggS", "alpha.", "Emma")
+            (target / "no-text.ogg").write_bytes(b"OggS")
+            (target / "broken.ogg").write_bytes(b"OggS")
+            (target / "broken.json").write_text('["text"]', encoding="utf-8")
+            (target / "Not A Line.ogg").write_bytes(b"OggS")
+            (target / "other.wav").write_bytes(b"RIFF")
+            self.assertEqual([line["text"] for line in engine.app_lines(target)], ["alpha.", "Bravo.", "broken", "no text"])
+            self.assertEqual(engine.app_lines(target)[0], {"name": "z-emma", "text": "alpha.", "voice": "Emma"})
+            engine.delete_line(target, "z-emma")
+            engine.delete_line(target, "z-emma")  # already gone: nothing to say
+            self.assertEqual(list(target.glob("z-emma.*")), [])
+            (Path(folder) / "x.ogg").write_bytes(b"OggS")
+            for name in ("../x", "b-heart\n", "Not A Line"):
+                with self.assertRaises(ValueError):
+                    engine.delete_line(target, name)
+            self.assertTrue((Path(folder) / "x.ogg").exists())
+
     def test_every_file_name_is_one_the_app_accepts(self):
         for voice in ("af_heart", "bf_emma", "af_jessica", "am_michael"):
             for text in ("Shields down.", "word " * 40, "!!!", "Écran 3"):
@@ -137,6 +184,31 @@ class AddToAppTest(unittest.TestCase):
         with mock.patch.dict("os.environ", {"LOCALAPPDATA": "C:/Data"}):
             self.assertEqual(engine.app_voices_dir(), Path("C:/Data/CitizenTelemetry/voices"))
 
+
+
+class ErrorsTest(unittest.TestCase):
+    """What goes wrong comes back to the page as words, never as an exception it would not show."""
+
+    def setUp(self):
+        import voices_app
+
+        self.folder = Path(tempfile.mkdtemp())
+        with mock.patch.dict("os.environ", {"LOCALAPPDATA": str(self.folder)}):
+            self.api = voices_app.Api()
+
+    def test_a_save_that_fails_says_so(self):
+        self.api._last = {"samples": np.zeros(2400, dtype=np.float32), "rate": 24000, "name": "x", "text": "x", "voice": "Heart"}
+        self.api._window = mock.Mock()
+        self.api._window.create_file_dialog.return_value = str(self.folder / "gone" / "x.wav")
+        self.assertIn("Could not save it", self.api.save("wav")["error"])
+
+    def test_voices_that_do_not_load_say_so(self):
+        with mock.patch.object(engine, "missing_files", return_value=[]):
+            self.api._speaker = mock.Mock()
+            self.api._speaker.voices.side_effect = RuntimeError("no memory")
+            self.assertEqual(self.api.voices(), {"error": "no memory"})
+            with mock.patch.object(engine, "drop_damaged", return_value=True):
+                self.assertIn("damaged", self.api.voices()["error"])
 
 
 class UnblockTest(unittest.TestCase):

@@ -17,6 +17,7 @@ L'interface de l'outil est en anglais, comme celle de Citizen Telemetry, et les 
 - **Les mêmes voix :** Heart, Bella et Emma, les voix des phrases de Citizen Telemetry, plus 25 autres voix anglaises (américaines et britanniques).
 - **Le même rendu :** chaque phrase est coupée net et mise au même volume que celles de l'app, pour qu'elle ne détonne pas.
 - **Un clic vers l'app :** **+ ADD TO CITIZEN TELEMETRY** met la phrase dans la liste **MY LINES** de l'app. Le carillon cockpit, la radio et SAY TWICE marchent comme pour les phrases fournies.
+- **Vos phrases dans une liste :** réécoutez ou supprimez celles que vous avez ajoutées à Citizen Telemetry, sans chercher leurs fichiers.
 - **Hors ligne :** le modèle de voix se télécharge une seule fois (environ 206 Mo) ; ensuite rien ne quitte votre PC.
 - **Gratuit et open source** (GPL-3.0). Les phrases que vous créez sont à vous.
 
@@ -37,7 +38,7 @@ MY LINES demande [Citizen Telemetry 1.0.0](https://github.com/sammgelfond/citize
 
 - Écrivez les nombres et les sigles comme ils se prononcent : « two seven zero », « Vee-tol ».
 - Les phrases courtes font les meilleures alertes : deux à cinq mots.
-- Pour retirer une phrase de MY LINES, supprimez son fichier `.ogg` dans `%LOCALAPPDATA%\CitizenTelemetry\voices` (**SHOW IN FOLDER** l'ouvre). Une alerte qui l'utilisait affiche **FILE MISSING**.
+- Pour retirer une phrase de MY LINES, cliquez sur **DELETE** à côté d'elle dans la liste **MY LINES** de l'outil. Une alerte qui l'utilisait affiche **FILE MISSING**.
 
 ## Installation
 

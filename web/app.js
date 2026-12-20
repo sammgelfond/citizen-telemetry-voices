@@ -5,7 +5,8 @@ const EXAMPLES = ["Shields down.", "Fuel low.", "Quantum drive ready.", "Welcome
 let api;
 let maxText = 200;
 let busy = false;
-let hasLine = false;
+// What the last line was made from: ADD and SAVE wait for SPEAK when the page no longer says the same.
+let spoken = null;
 
 function megabytes(bytes) {
   return `${Math.round(bytes / 1e6)} MB`;
@@ -16,8 +17,35 @@ function setStatus(text, error = false) {
   $("status").classList.toggle("error", error);
 }
 
+function reason(error) {
+  return String(error?.message || error);
+}
+
 function updateCounter() {
   $("counter").textContent = `${$("text").value.length} / ${maxText}`;
+}
+
+function choices() {
+  return { text: $("text").value.trim(), voice: $("voice").value, speed: Number($("speed").value) };
+}
+
+function isCurrent() {
+  const now = choices();
+  return spoken !== null && now.text === spoken.text && now.voice === spoken.voice && now.speed === spoken.speed;
+}
+
+function updateButtons() {
+  $("replay").disabled = !spoken;
+  for (const id of ["add", "save-ogg", "save-wav"]) $(id).disabled = busy || !isCurrent();
+}
+
+/** The text, voice or speed changed: what was made is no longer what the page shows. */
+function changed() {
+  updateCounter();
+  updateButtons();
+  if (busy || !spoken) return;
+  $("saved").hidden = true;
+  setStatus(isCurrent() ? spoken.status : "CHANGED · CLICK SPEAK TO HEAR IT BEFORE ADDING IT");
 }
 
 async function refresh() {
@@ -32,6 +60,7 @@ async function refresh() {
     return;
   }
   $("setup").hidden = false;
+  $("maker").hidden = true;
   $("size").textContent = megabytes(state.downloadSize);
   $("download").disabled = state.downloading;
   $("bar").hidden = !state.downloading;
@@ -45,48 +74,87 @@ async function refresh() {
 
 async function showMaker() {
   $("maker").hidden = false;
+  $("speak").disabled = true;
+  $("retry").hidden = true;
   setStatus("LOADING THE VOICES…");
-  const voices = await api.voices();
+  let result;
+  try {
+    result = await api.voices();
+  } catch (error) {
+    result = { error: reason(error) };
+  }
+  if (result.error) {
+    // A damaged file was deleted: back to the download. Anything else: say it, and let the player retry.
+    if (!(await api.state()).ready) {
+      await refresh();
+      $("download-error").hidden = false;
+      $("download-error").textContent = result.error.toUpperCase();
+      return;
+    }
+    setStatus(`COULD NOT LOAD THE VOICES · ${result.error}`, true);
+    $("retry").hidden = false;
+    return;
+  }
+  const voices = result.voices;
   const group = (label, list) =>
     list.length ? `<optgroup label="${label}">${list.map((v) => `<option value="${v.id}">${v.label}</option>`).join("")}</optgroup>` : "";
   $("voice").innerHTML =
     group("IN CITIZEN TELEMETRY", voices.filter((v) => v.inApp)) + group("MORE VOICES", voices.filter((v) => !v.inApp));
+  $("speak").disabled = false;
   setStatus("");
   $("text").focus();
 }
 
 async function speak() {
-  if (busy) return;
-  const text = $("text").value.trim();
-  if (!text) {
+  if (busy || $("speak").disabled) return;
+  const asked = choices();
+  if (!asked.text) {
     setStatus("TYPE A LINE FIRST", true);
     return;
   }
   busy = true;
   $("speak").disabled = true;
   $("saved").hidden = true;
+  updateButtons();
   setStatus("SPEAKING…");
   try {
-    const result = await api.speak(text, $("voice").value, Number($("speed").value));
+    const result = await api.speak(asked.text, asked.voice, asked.speed);
     if (result.error) {
       setStatus(result.error.toUpperCase(), true);
       return;
     }
+    spoken = { ...asked, status: `${result.seconds.toFixed(1)} S · ${result.name}` };
+    busy = false;
+    changed();
     $("player").src = `data:audio/wav;base64,${result.audio}`;
-    await $("player").play();
-    hasLine = true;
-    setStatus(`${result.seconds.toFixed(1)} S · ${result.name}`);
+    await play($("player"));
   } catch (error) {
-    setStatus(`COULD NOT SPEAK · ${error}`, true);
+    setStatus(`COULD NOT SPEAK · ${reason(error)}`, true);
   } finally {
     busy = false;
     $("speak").disabled = false;
-    for (const id of ["replay", "add", "save-ogg", "save-wav"]) $(id).disabled = !hasLine;
+    updateButtons();
+  }
+}
+
+/** One sound at a time: the line just made, or one of MY LINES. */
+async function play(player) {
+  for (const other of [$("player"), $("line-player")]) if (other !== player) other.pause();
+  player.currentTime = 0;
+  await player.play();
+}
+
+/** Calls Python; whatever goes wrong comes back as { error }, never as silence. */
+async function ask(call) {
+  try {
+    return (await call()) ?? {};
+  } catch (error) {
+    return { error: reason(error) };
   }
 }
 
 async function save(kind) {
-  const result = await api.save(kind);
+  const result = await ask(() => api.save(kind));
   if (result.cancelled) return;
   if (result.error) {
     setStatus(result.error.toUpperCase(), true);
@@ -103,13 +171,76 @@ function showSaved(what, result) {
 }
 
 async function addToApp() {
-  const result = await api.add_to_app();
+  const result = await ask(() => api.add_to_app());
   if (result.error) {
     setStatus(result.error.toUpperCase(), true);
     return;
   }
   showSaved("ADDED TO CITIZEN TELEMETRY", result);
   setStatus("PICK IT UNDER MY LINES IN ALERTS & SOUNDS");
+  showLines();
+}
+
+function linesError(text) {
+  $("lines-error").hidden = !text;
+  $("lines-error").textContent = text ? text.toUpperCase() : "";
+}
+
+async function showLines() {
+  const result = await ask(() => api.lines());
+  linesError(result.error ?? "");
+  if (result.error) return;
+  $("mine-count").textContent = result.lines.length ? `· ${result.lines.length}` : "";
+  $("lines-note").textContent = result.lines.length
+    ? "In Citizen Telemetry: ALERTS & SOUNDS, VOICE, MY LINES. An alert that uses a deleted line shows FILE MISSING."
+    : "The lines you add to Citizen Telemetry show up here.";
+  $("lines").replaceChildren(...result.lines.map(lineRow));
+}
+
+function lineRow(line) {
+  const row = document.createElement("li");
+  const part = (tag, className, text) => {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    row.append(element);
+    return element;
+  };
+  const listen = part("button", "button small", "▶");
+  listen.title = listen.ariaLabel = `Play "${line.text}"`;
+  part("span", "line-text", line.text);
+  part("span", "note", line.voice);
+  const remove = part("button", "button small", "DELETE");
+  remove.ariaLabel = `Delete "${line.text}"`;
+
+  listen.onclick = async () => {
+    const result = await ask(() => api.line_audio(line.name));
+    if (result.error) {
+      await showLines();
+      linesError(result.error);
+      return;
+    }
+    $("line-player").src = `data:audio/ogg;base64,${result.audio}`;
+    const played = await ask(() => play($("line-player")));
+    linesError(played.error ? `Could not play it · ${played.error}` : "");
+  };
+  // Two clicks: a deleted line does not come back.
+  const calm = () => {
+    remove.classList.remove("danger");
+    remove.textContent = "DELETE";
+  };
+  remove.onblur = remove.onmouseleave = calm;
+  remove.onclick = async () => {
+    if (!remove.classList.contains("danger")) {
+      remove.classList.add("danger");
+      remove.textContent = "SURE?";
+      return;
+    }
+    const result = await ask(() => api.delete_line(line.name));
+    await showLines();
+    if (result.error) linesError(result.error);
+  };
+  return row;
 }
 
 function wire() {
@@ -118,22 +249,24 @@ function wire() {
     const button = event.target.closest("button");
     if (!button) return;
     $("text").value = button.textContent;
-    updateCounter();
+    changed();
     speak();
   };
-  $("text").oninput = updateCounter;
+  $("text").oninput = changed;
+  $("voice").onchange = changed;
   $("text").onkeydown = (event) => {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       speak();
     }
   };
-  $("speed").oninput = () => ($("speed-value").textContent = `${Number($("speed").value).toFixed(2)}×`);
-  $("speak").onclick = speak;
-  $("replay").onclick = () => {
-    $("player").currentTime = 0;
-    $("player").play();
+  $("speed").oninput = () => {
+    $("speed-value").textContent = `${Number($("speed").value).toFixed(2)}×`;
+    changed();
   };
+  $("speak").onclick = speak;
+  $("replay").onclick = () => ask(() => play($("player")));
+  $("retry").onclick = showMaker;
   $("add").onclick = addToApp;
   $("save-ogg").onclick = () => save("ogg");
   $("save-wav").onclick = () => save("wav");
@@ -147,4 +280,5 @@ window.addEventListener("pywebviewready", () => {
   api = window.pywebview.api;
   wire();
   refresh();
+  showLines();
 });

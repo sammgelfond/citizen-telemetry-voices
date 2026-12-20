@@ -61,6 +61,14 @@
         <span class="note" id="status"></span>
       </div>
       <p class="saved" id="saved" hidden><span id="saved-what">SAVED</span> · <b id="saved-name"></b> <button class="link" id="show">SHOW IN FOLDER</button></p>
+      <button class="button" id="retry" hidden>TRY AGAIN</button>
+    </section>
+
+    <section class="card" id="mine">
+      <h2>MY LINES <span id="mine-count"></span></h2>
+      <ul class="lines" id="lines"></ul>
+      <p class="note" id="lines-note"></p>
+      <p class="error" id="lines-error" hidden></p>
     </section>
 
     <section class="card how">
@@ -70,12 +78,13 @@
         <li>In Citizen Telemetry, open <b>ALERTS &amp; SOUNDS</b> and create an alert (or pick one).</li>
         <li>In <b>VOICE</b>, pick your line under <b>MY LINES</b>. You can still choose <b>PLAIN</b>, <b>COCKPIT CHIME</b> or <b>RADIO</b>.</li>
       </ol>
-      <p class="note">A saved OGG or WAV file works too: leave VOICE on OFF and click CHOOSE AUDIO FILE. MY LINES needs a Citizen Telemetry newer than 1.0.0-rc.5.</p>
+      <p class="note">A saved OGG or WAV file works too: leave VOICE on OFF and click CHOOSE AUDIO FILE. MY LINES needs Citizen Telemetry 1.0.0 or newer.</p>
       <p class="note">OGG files are small; WAV plays anywhere. Every line is trimmed and brought to the same loudness as Citizen Telemetry's own lines.</p>
     </section>
   </main>
 
   <audio id="player"></audio>
+  <audio id="line-player"></audio>
   <script src="app.js"></script>
 </body>
 </html>
