@@ -4,7 +4,7 @@
 
 Type a line, pick a voice, listen, then ADD TO CITIZEN TELEMETRY (ALERTS & SOUNDS lists it under
 MY LINES) or save it as OGG or WAV. The lines already added can be played and deleted. The model is downloaded on first start; after
-that nothing leaves the PC.
+that the internet is only used to look for a new version (updates.py).
 """
 from __future__ import annotations
 
@@ -13,11 +13,15 @@ import os
 import subprocess
 import sys
 import threading
+import time
+import webbrowser
 from pathlib import Path
 
 import webview
 
 import engine
+import preferences
+import updates
 
 VERSION = "1.1.0"
 
@@ -25,6 +29,11 @@ VERSION = "1.1.0"
 def resource_dir() -> Path:
     """The web page: beside this file, or in PyInstaller's bundle."""
     return Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+
+
+def app_dir() -> Path | None:
+    """The packaged tool's folder, which an update replaces; None from the source files."""
+    return Path(sys.executable).resolve().parent if is_packaged() else None
 
 
 class Api:
@@ -39,6 +48,19 @@ class Api:
         self._downloading = False
         self._error = ""
         self._lock = threading.Lock()
+        self._updater = updates.Updater(VERSION, app_dir())
+        self._preferences = preferences.Preferences(engine.data_dir() / "settings.json")
+        # Someone without the voices starts with the tool: nothing is new to them.
+        if self._preferences.seen is None and engine.missing_files(self._folder):
+            self._preferences.seen = VERSION
+            self._save_preferences()
+
+    def _save_preferences(self) -> dict:
+        try:
+            self._preferences.save()
+        except OSError as error:
+            return {"error": f"Could not save your choice: {error.strerror or error}"}
+        return {}
 
     def state(self) -> dict:
         missing = engine.missing_files(self._folder)
@@ -154,6 +176,43 @@ class Api:
             return {"error": f"Could not delete it: {getattr(error, 'strerror', None) or error}"}
         return {}
 
+    def whats_new(self, everything: bool = False) -> list[dict]:
+        """The recaps not seen yet, or all of them."""
+        recaps = preferences.recaps(resource_dir() / "web")
+        return recaps if everything else preferences.unseen(recaps, self._preferences.seen)
+
+    def close_whats_new(self) -> dict:
+        if self._preferences.seen == VERSION:
+            return {}
+        self._preferences.seen = VERSION
+        return self._save_preferences()
+
+    def update_state(self) -> dict:
+        return {**self._updater.state(), "checkAtStart": self._preferences.check_updates}
+
+    def check_updates(self, by_hand: bool = False) -> dict:
+        """Look for a new version: at start when the player left that on, or with CHECK NOW."""
+        if by_hand or self._preferences.check_updates:
+            self._updater.check()
+        return self.update_state()
+
+    def set_check_updates(self, enabled: bool) -> dict:
+        self._preferences.check_updates = bool(enabled)
+        return self._save_preferences()
+
+    def install_update(self) -> dict:
+        if self._updater.begin_install():
+            threading.Thread(target=self._updater.install, args=(self._close,), daemon=True).start()
+        return self.update_state()
+
+    def open_release_page(self) -> None:
+        webbrowser.open(self._updater.page())
+
+    def _close(self) -> None:
+        time.sleep(0.5)  # the page shows INSTALLING first
+        if self._window is not None:
+            self._window.destroy()
+
     def show_file(self, path: str) -> None:
         """Open Explorer with the saved file selected."""
         if os.name == "nt" and Path(path).is_file():
@@ -197,6 +256,8 @@ def show_startup_error(error: BaseException) -> None:
             "then unzip it again."
         )
     text = f"Citizen Telemetry Voices could not start.\n\n{type(error).__name__}: {error}{hint}"
+    if isinstance(error, updates.UpdateError):
+        text = str(error)
     ctypes.windll.user32.MessageBoxW(None, text, "Citizen Telemetry Voices", 0x10)  # MB_ICONERROR
 
 
@@ -205,7 +266,11 @@ def main() -> None:
         open_window()
         return
     try:
+        if sys.argv[1:2] == [updates.APPLY]:
+            updates.apply(sys.argv[2:])
+            return
         unblock_libraries(resource_dir())
+        threading.Thread(target=updates.clean_up, args=(app_dir(),), daemon=True).start()
         open_window()
     except Exception as error:  # noqa: BLE001 - shown to the player, then the tool stops
         show_startup_error(error)

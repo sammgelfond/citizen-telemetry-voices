@@ -42,6 +42,7 @@ body:
         - ADD TO CITIZEN TELEMETRY
         - SAVE AS OGG / WAV
         - The list of MY LINES in the tool
+        - Looking for or installing a new version
         - The line in Citizen Telemetry (MY LINES)
         - Other
     validations:

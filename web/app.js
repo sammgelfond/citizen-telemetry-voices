@@ -39,9 +39,19 @@ function updateButtons() {
   for (const id of ["add", "save-ogg", "save-wav"]) $(id).disabled = busy || !isCurrent();
 }
 
+/** One hint about the line being typed: what the voices often say wrong first. */
+function tipFor(text) {
+  if (/[0-9]/.test(text)) return 'TIP · Write numbers the way they are said: "two seven zero", not 270.';
+  if (/[^\u0000-\u024f\u2000-\u206f]/.test(text)) return "TIP · The voices read English words: other alphabets and symbols come out wrong.";
+  if (/[A-Z]{2}/.test(text) && text !== text.toUpperCase()) return 'TIP · Write short names the way they are said: "Vee-tol", not VTOL.';
+  if (text.split(/\s+/).length > 8) return "TIP · Short lines work best as alerts: two to five words.";
+  return text ? "" : "TIP · Two to five words make the clearest alert.";
+}
+
 /** The text, voice or speed changed: what was made is no longer what the page shows. */
 function changed() {
   updateCounter();
+  $("tip").textContent = tipFor($("text").value.trim());
   updateButtons();
   if (busy || !spoken) return;
   $("saved").hidden = true;
@@ -243,6 +253,63 @@ function lineRow(line) {
   return row;
 }
 
+// --- new versions and WHAT'S NEW
+
+let updateLater = false;
+
+function showUpdate(state) {
+  const working = state.status === "downloading" || state.status === "installing";
+  $("update").hidden = !state.version || (updateLater && !working);
+  $("update-title").textContent = `VERSION ${state.version} IS OUT`;
+  $("update-install").hidden = !state.canInstall;
+  $("update-install").disabled = working;
+  $("update-later").hidden = working;
+  $("update-bar").hidden = !working;
+  $("update-fill").style.width = state.total ? `${(100 * state.done) / state.total}%` : "0";
+  $("update-progress").textContent =
+    state.status === "installing" ? "INSTALLING · THE WINDOW REOPENS BY ITSELF" : working ? `${megabytes(state.done)} / ${megabytes(state.total)}` : "";
+  const error = state.version ? state.error : "";
+  $("update-error").hidden = !error;
+  $("update-error").textContent = error ? `NOT INSTALLED · ${error}` : "";
+  $("check-at-start").checked = state.checkAtStart;
+  if (working) setTimeout(async () => showUpdate(await api.update_state()), 400);
+}
+
+async function checkUpdates(byHand) {
+  if (byHand) {
+    updateLater = false;
+    $("check-now").disabled = true;
+    $("check-result").textContent = "LOOKING…";
+  }
+  const state = await ask(() => api.check_updates(byHand));
+  // Without internet at start, nothing is said: the tool works all the same.
+  if (byHand) {
+    $("check-now").disabled = false;
+    $("check-result").textContent = state.error || (state.version ? `VERSION ${state.version} IS OUT` : "YOU HAVE THE NEWEST VERSION");
+  }
+  if (state.status) showUpdate(state);
+}
+
+async function showNews(everything) {
+  const recaps = await ask(() => api.whats_new(everything));
+  if (!recaps.length) return;
+  const element = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  $("news-list").replaceChildren(
+    ...recaps.flatMap((recap) => {
+      const list = document.createElement("ul");
+      list.append(
+        ...recap.items.map((item) => {
+          const row = document.createElement("li");
+          row.append(element("b", item.name), element("p", item.text));
+          return row;
+        })
+      );
+      return [element("h3", `VERSION ${recap.version}`), list];
+    })
+  );
+  $("news").showModal();
+}
+
 function wire() {
   $("chips").innerHTML = EXAMPLES.map((line) => `<button type="button">${line}</button>`).join("");
   $("chips").onclick = (event) => {
@@ -267,6 +334,21 @@ function wire() {
   $("speak").onclick = speak;
   $("replay").onclick = () => ask(() => play($("player")));
   $("retry").onclick = showMaker;
+  $("version").onclick = () => showNews(true);
+  $("news-close").onclick = () => $("news").close();
+  $("news").onclose = () => ask(() => api.close_whats_new());
+  $("update-install").onclick = async () => showUpdate(await api.install_update());
+  $("update-page").onclick = () => api.open_release_page();
+  $("update-later").onclick = () => {
+    updateLater = true;
+    $("update").hidden = true;
+  };
+  $("check-now").onclick = () => checkUpdates(true);
+  $("check-at-start").onchange = async () => {
+    const result = await ask(() => api.set_check_updates($("check-at-start").checked));
+    $("check-result").textContent = result.error ?? "";
+  };
+  changed();
   $("add").onclick = addToApp;
   $("save-ogg").onclick = () => save("ogg");
   $("save-wav").onclick = () => save("wav");
@@ -281,4 +363,6 @@ window.addEventListener("pywebviewready", () => {
   wire();
   refresh();
   showLines();
+  showNews(false);
+  checkUpdates(false);
 });

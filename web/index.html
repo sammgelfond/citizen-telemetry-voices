@@ -12,16 +12,28 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10Z" /><path d="M11 13v6M14 11v10M17 9v14M20 12v8M23 14v4" /></svg>
       <div>
         <h1>CITIZEN TELEMETRY <span>/</span> VOICES</h1>
-        <p>YOUR OWN SPOKEN ALERTS · OFFLINE</p>
+        <p>YOUR OWN SPOKEN ALERTS · MADE ON THIS PC</p>
       </div>
     </div>
-    <span class="version" id="version"></span>
+    <button class="version" id="version" title="What's new"></button>
   </header>
 
   <main>
+    <section class="card" id="update" hidden>
+      <div class="row">
+        <h2 id="update-title"></h2>
+        <button class="button accent" id="update-install">INSTALL &amp; RESTART</button>
+        <button class="link" id="update-page">SEE WHAT CHANGED</button>
+        <button class="link" id="update-later">LATER</button>
+        <div class="bar" id="update-bar" hidden><div id="update-fill"></div></div>
+        <span class="note" id="update-progress"></span>
+      </div>
+      <p class="error" id="update-error" hidden></p>
+    </section>
+
     <section class="card" id="setup" hidden>
       <h2>FIRST START</h2>
-      <p>The voice model downloads once from GitHub (<b id="size"></b>). After that, everything runs on this PC, without internet.</p>
+      <p>The voice model downloads once from GitHub (<b id="size"></b>). After that, every line is made on this PC, without internet.</p>
       <div class="row">
         <button class="button accent" id="download">DOWNLOAD THE VOICES</button>
         <div class="bar" id="bar" hidden><div id="fill"></div></div>
@@ -36,6 +48,7 @@
         <textarea id="text" rows="2" maxlength="200" placeholder="Shields down."></textarea>
         <span class="note counter" id="counter"></span>
       </div>
+      <p class="note" id="tip"></p>
       <div class="chips" id="chips"></div>
 
       <h2>2 · PICK A VOICE</h2>
@@ -81,7 +94,19 @@
       <p class="note">A saved OGG or WAV file works too: leave VOICE on OFF and click CHOOSE AUDIO FILE. MY LINES needs Citizen Telemetry 1.0.0 or newer.</p>
       <p class="note">OGG files are small; WAV plays anywhere. Every line is trimmed and brought to the same loudness as Citizen Telemetry's own lines.</p>
     </section>
+
+    <footer>
+      <label><input type="checkbox" id="check-at-start"> LOOK FOR A NEW VERSION AT START</label>
+      <button class="link" id="check-now">CHECK NOW</button>
+      <span class="note" id="check-result"></span>
+    </footer>
   </main>
+
+  <dialog id="news">
+    <h2>WHAT'S NEW</h2>
+    <div id="news-list"></div>
+    <button class="button accent" id="news-close">GOT IT</button>
+  </dialog>
 
   <audio id="player"></audio>
   <audio id="line-player"></audio>

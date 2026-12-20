@@ -5,6 +5,11 @@ What changed in Citizen Telemetry Voices, newest first.
 ## Unreleased
 
 - **MY LINES in the tool:** the lines you added to Citizen Telemetry, to play again or delete.
+- **New versions in one click.** The tool looks for one on GitHub when it starts and says so:
+  INSTALL & RESTART downloads it, checks it and reopens the tool. LOOK FOR A NEW VERSION AT START, at
+  the bottom of the window, turns the check off. From 1.0.0, download this version by hand once.
+- **WHAT'S NEW** after an update; click the version number to see it again.
+- **Writing tips** under the line, for numbers, acronyms and long sentences.
 - **A line no longer replaces another one.** Two long lines starting with the same words, or lines
   that differ only by a sign ("Fuel 10", "Fuel 10%"), got the same file name: the second took the
   place of the first, also in the alerts that used it.

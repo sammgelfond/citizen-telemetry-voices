@@ -16,7 +16,8 @@ Citizen Telemetry ships 49 spoken lines ("Shields down", "Fuel low", "Quantum dr
 - **The same finish:** every line is trimmed and brought to the same loudness as the built-in ones, so your lines do not stand out.
 - **One click to the app:** **+ ADD TO CITIZEN TELEMETRY** puts the line in the app's **MY LINES** list. Cockpit chime, radio and SAY TWICE work on it like on the built-in lines.
 - **Your lines in one list:** play again or delete the ones you added to Citizen Telemetry, without looking for their files.
-- **Offline:** the voice model downloads once (about 206 MB); after that nothing leaves your PC.
+- **Made on your PC:** the voice model downloads once (about 206 MB); after that your lines are made without internet, and never leave your PC.
+- **New versions in one click:** the tool tells you when there is one (from 1.1.0 on).
 - **Free and open source** (GPL-3.0). The lines you make are yours.
 
 | First start | Your line in Citizen Telemetry |
@@ -46,6 +47,8 @@ MY LINES needs [Citizen Telemetry 1.0.0](https://github.com/sammgelfond/citizen-
 2. Unzip it anywhere (for example in `Documents`), open the `CitizenTelemetryVoices` folder and double-click **`CitizenTelemetryVoices.exe`**.
 3. Windows may warn that the app is from an unknown publisher (it is not signed): click **More info → Run anyway**.
 
+**Update:** when a newer version is out, the tool says so at the top of its window: click **INSTALL & RESTART**. Version 1.0.0 cannot do that: download the new zip by hand once.
+
 To remove it, delete that folder, and `%LOCALAPPDATA%\CitizenTelemetryVoices` for the voice model.
 
 ### From the source files
@@ -62,13 +65,14 @@ py -3.14 -m venv .venv
 
 ## Privacy
 
-The only time the tool uses the internet is the first download of the voice model, from the [kokoro-onnx releases on GitHub](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) (sent with the User-Agent "CitizenTelemetryVoices"). Each file is checked against a fixed size and SHA-256 before it is kept. Your lines are made on your PC and saved only in Citizen Telemetry's settings folder or where you choose.
+The tool uses the internet for two things. The first is the download of the voice model, once, from the [kokoro-onnx releases on GitHub](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) (sent with the User-Agent "CitizenTelemetryVoices"). Each file is checked against a fixed size and SHA-256 before it is kept. The second is looking for a new version on this project's GitHub page, when the tool starts: nothing about you or your lines is sent, and **LOOK FOR A NEW VERSION AT START** (bottom of the window) turns it off. A new version is downloaded only when you click **INSTALL & RESTART**, and checked the same way. Your lines are made on your PC and saved only in Citizen Telemetry's settings folder or where you choose.
 
 Where things are:
 
 | What | Where |
 | --- | --- |
 | The voice model (206 MB) | `%LOCALAPPDATA%\CitizenTelemetryVoices\models`: delete it to free the space |
+| The tool's own choices | `%LOCALAPPDATA%\CitizenTelemetryVoices\settings.json` |
 | Lines added to Citizen Telemetry | `%LOCALAPPDATA%\CitizenTelemetry\voices` |
 
 ## Report a problem or suggest an idea
@@ -86,7 +90,7 @@ Reports can be written in English or French.
 .venv\Scripts\python.exe -m unittest
 ```
 
-`engine.py` downloads the model and speaks a line; `voices_app.py` is the window (pywebview); `web/` is the page (plain HTML, CSS and JS). The tests never use the internet or your settings folders.
+`engine.py` downloads the model and speaks a line; `voices_app.py` is the window (pywebview); `updates.py` finds and installs new versions; `web/` is the page (plain HTML, CSS and JS). The tests never use the internet or your settings folders.
 
 To build the .exe and its zip: `.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`, then `bash tools/build_exe.sh OUT_DIR` (Git Bash). The voice model is never bundled. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 

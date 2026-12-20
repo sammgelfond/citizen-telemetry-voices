@@ -1,0 +1,11 @@
+[
+  {
+    "version": "1.1.0",
+    "items": [
+      { "name": "YOUR LINES IN ONE LIST", "text": "MY LINES shows what you added to Citizen Telemetry: play a line again, or delete it." },
+      { "name": "NO LINE REPLACED BY MISTAKE", "text": "Two lines that start with the same words now keep a file each. ADD and SAVE always take the line the window shows." },
+      { "name": "NEW VERSIONS IN ONE CLICK", "text": "The tool tells you when there is one: INSTALL & RESTART does the rest. You can turn the check off at the bottom of the window." },
+      { "name": "WRITING TIPS", "text": "A hint under your line when a number, an acronym or a long sentence may come out wrong." }
+    ]
+  }
+]

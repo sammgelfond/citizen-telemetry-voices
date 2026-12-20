@@ -93,10 +93,6 @@ main {
   background: color-mix(in srgb, var(--panel) 92%, transparent);
 }
 
-.card[hidden] {
-  display: none;
-}
-
 h2 {
   margin: 6px 0 0;
   color: var(--accent);
@@ -269,12 +265,95 @@ input[type="range"] {
   text-decoration: underline;
 }
 
-#retry {
-  justify-self: start;
+button.version {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-#retry[hidden] {
-  display: none;
+button.version:hover {
+  color: var(--accent-bright);
+}
+
+#tip {
+  min-height: 1.1em;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#update {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--edge));
+}
+
+#update .row,
+footer {
+  align-items: center;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px;
+  color: var(--muted);
+  font: 0.68rem var(--font-mono);
+}
+
+footer label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+footer input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+footer .link {
+  margin: 0;
+  font-size: inherit;
+}
+
+dialog {
+  width: min(560px, calc(100vw - 40px));
+  padding: 20px 22px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+dialog h3 {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font: 0.72rem var(--font-mono);
+}
+
+dialog ul {
+  display: grid;
+  gap: 12px;
+  margin: 10px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+dialog li b {
+  color: var(--accent-bright);
+  font: 700 0.74rem var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+#retry {
+  justify-self: start;
 }
 
 h2 span {

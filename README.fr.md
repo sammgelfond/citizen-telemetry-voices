@@ -18,7 +18,8 @@ L'interface de l'outil est en anglais, comme celle de Citizen Telemetry, et les 
 - **Le même rendu :** chaque phrase est coupée net et mise au même volume que celles de l'app, pour qu'elle ne détonne pas.
 - **Un clic vers l'app :** **+ ADD TO CITIZEN TELEMETRY** met la phrase dans la liste **MY LINES** de l'app. Le carillon cockpit, la radio et SAY TWICE marchent comme pour les phrases fournies.
 - **Vos phrases dans une liste :** réécoutez ou supprimez celles que vous avez ajoutées à Citizen Telemetry, sans chercher leurs fichiers.
-- **Hors ligne :** le modèle de voix se télécharge une seule fois (environ 206 Mo) ; ensuite rien ne quitte votre PC.
+- **Tout se fait sur votre PC :** le modèle de voix se télécharge une seule fois (environ 206 Mo) ; ensuite vos phrases sont créées sans internet et ne quittent jamais votre PC.
+- **Les nouvelles versions en un clic :** l'outil vous prévient quand il y en a une (à partir de la 1.1.0).
 - **Gratuit et open source** (GPL-3.0). Les phrases que vous créez sont à vous.
 
 | Premier lancement | Votre phrase dans Citizen Telemetry |
@@ -48,6 +49,8 @@ MY LINES demande [Citizen Telemetry 1.0.0](https://github.com/sammgelfond/citize
 2. Décompressez-le où vous voulez (par exemple dans `Documents`), ouvrez le dossier `CitizenTelemetryVoices` et double-cliquez sur **`CitizenTelemetryVoices.exe`**.
 3. Windows peut prévenir que l'éditeur est inconnu (l'exe n'est pas signé) : cliquez sur **Informations complémentaires → Exécuter quand même**.
 
+**Mise à jour :** quand une nouvelle version est sortie, l'outil le dit en haut de sa fenêtre : cliquez sur **INSTALL & RESTART**. La version 1.0.0 ne sait pas le faire : téléchargez le nouveau zip à la main une fois.
+
 Pour le désinstaller, supprimez ce dossier, ainsi que `%LOCALAPPDATA%\CitizenTelemetryVoices` pour le modèle de voix.
 
 ### Depuis les sources
@@ -64,13 +67,14 @@ py -3.14 -m venv .venv
 
 ## Vie privée
 
-L'outil n'utilise internet qu'une fois : pour le premier téléchargement du modèle de voix, depuis les [releases de kokoro-onnx sur GitHub](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) (avec le User-Agent « CitizenTelemetryVoices »). La taille et le SHA-256 de chaque fichier sont vérifiés avant de le garder. Vos phrases sont créées sur votre PC et enregistrées seulement dans le dossier de réglages de Citizen Telemetry ou là où vous le choisissez.
+L'outil utilise internet pour deux choses. La première est le téléchargement du modèle de voix, une seule fois, depuis les [releases de kokoro-onnx sur GitHub](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) (avec le User-Agent « CitizenTelemetryVoices »). La taille et le SHA-256 de chaque fichier sont vérifiés avant de le garder. La seconde est la recherche d'une nouvelle version sur la page GitHub de ce projet, au démarrage de l'outil : rien sur vous ni sur vos phrases n'est envoyé, et **LOOK FOR A NEW VERSION AT START** (en bas de la fenêtre) la désactive. Une nouvelle version n'est téléchargée que si vous cliquez sur **INSTALL & RESTART**, et elle est vérifiée de la même façon. Vos phrases sont créées sur votre PC et enregistrées seulement dans le dossier de réglages de Citizen Telemetry ou là où vous le choisissez.
 
 Où sont les fichiers :
 
 | Quoi | Où |
 | --- | --- |
 | Le modèle de voix (206 Mo) | `%LOCALAPPDATA%\CitizenTelemetryVoices\models` : supprimez-le pour libérer la place |
+| Les choix de l'outil | `%LOCALAPPDATA%\CitizenTelemetryVoices\settings.json` |
 | Les phrases ajoutées à Citizen Telemetry | `%LOCALAPPDATA%\CitizenTelemetry\voices` |
 
 ## Signaler un problème ou proposer une idée
