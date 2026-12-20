@@ -4,6 +4,8 @@ What changed in Citizen Telemetry Voices, newest first.
 
 ## Unreleased
 
+## 1.1.0
+
 - **MY LINES in the tool:** the lines you added to Citizen Telemetry, to play again or delete.
 - **New versions in one click.** The tool looks for one on GitHub when it starts and says so:
   INSTALL & RESTART downloads it, checks it and reopens the tool. LOOK FOR A NEW VERSION AT START, at
