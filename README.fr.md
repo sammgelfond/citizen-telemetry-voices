@@ -10,6 +10,10 @@ Citizen Telemetry est fourni avec 49 phrases parlées (« Shields down », « Fu
 
 L'interface de l'outil est en anglais, comme celle de Citizen Telemetry, et les voix parlent anglais.
 
+[![Voir la vidéo : Citizen Telemetry Voices en une minute](screenshots/video.png)](https://youtu.be/LDnVC2HhPJU)
+
+**[▶ Voir la vidéo (1 minute, avec le son, en anglais)](https://youtu.be/LDnVC2HhPJU)**
+
 ![Citizen Telemetry Voices : une phrase tapée, la voix Emma choisie, et la phrase ajoutée à Citizen Telemetry](screenshots/maker.png)
 
 ## Ce que vous obtenez

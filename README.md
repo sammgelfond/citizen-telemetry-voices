@@ -8,6 +8,10 @@
 
 Citizen Telemetry ships 49 spoken lines ("Shields down", "Fuel low", "Quantum drive ready"…). This small Windows tool lets you make any other line: type it, pick a voice, listen, and send it to Citizen Telemetry in one click.
 
+[![Watch the video: Citizen Telemetry Voices in one minute](screenshots/video.png)](https://youtu.be/LDnVC2HhPJU)
+
+**[▶ Watch the video (1 minute, with sound)](https://youtu.be/LDnVC2HhPJU)**
+
 ![Citizen Telemetry Voices: a line typed, the Emma voice picked, and the line added to Citizen Telemetry](screenshots/maker.png)
 
 ## What you get
